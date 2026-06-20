@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>South Park Clothing Academy - Interactive A2 English Game</title>
+    <!-- Tailwind CSS para estilização moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes pesadas de desenho animado e escrita à mão para combinar com South Park -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Permanent+Marker&family=Short+Stack&display=swap" rel="stylesheet">
+    <!-- Ícones do FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #8b5a2b; /* Piso de madeira marrom combinando com a imagem de referência */
+            background-image: linear-gradient(#5c3a21 2px, transparent 2px);
+            background-size: 100% 45px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Estilo de papelão de construção rígido com sombras deslocadas sólidas */
+        .paper-card {
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0px #000000;
+            background-color: #f4ece1; /* Fundo de folha de papel creme */
+        }
+
+        .inner-paper-card {
+            border: 2px solid #000000;
+            background-color: #efe7d3;
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        /* Estados de animação do personagem */
+        @keyframes sp-bounce {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-10px) scaleY(0.96); }
+        }
+        .bouncing-character {
+            animation: sp-bounce 0.8s infinite ease-in-out;
+        }
+
+        @keyframes sp-dance {
+            0%, 100% { transform: rotate(-4deg) translateY(0); }
+            50% { transform: rotate(4deg) translateY(-5px); }
+        }
+        .dancing-character {
+            animation: sp-dance 0.6s infinite ease-in-out;
+        }
+
+        /* Animação para o Toallín */
+        @keyframes towelie-sway {
+            0%, 100% { transform: rotate(-4deg) scaleY(1); }
+            50% { transform: rotate(4deg) scaleY(1.04) translateY(-4px); }
+        }
+        .towelie-animated {
+            animation: towelie-sway 0.8s infinite ease-in-out;
+        }
+
+        /* Barra de rolagem personalizada estilo papelão de construção */
+        .grid-scroll::-webkit-scrollbar {
+            width: 10px;
+        }
+        .grid-scroll::-webkit-scrollbar-track {
+            background: #e4dcd1;
+            border-left: 3px solid #000;
+        }
+        .grid-scroll::-webkit-scrollbar-thumb {
+            background: #a0988d;
+            border: 3px solid #000;
+            border-radius: 0px;
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4 text-gray-900 flex flex-col justify-between min-h-screen">
+
+    <!-- Banner do cabeçalho do aplicativo com design de recorte de papel -->
+    <header class="max-w-7xl w-full mx-auto bg-white border-4 border-black p-4 mb-4 shadow-[6px_6px_0px_rgba(0,0,0,1)] text-center relative">
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-black uppercase select-none">
+            SOUTH PARK CLOTHING ACADEMY (A2 English)
+        </h1>
+    </header>
+
+    <!-- Espaço de trabalho interativo principal (Cena da sala de aula / Spot mutável) -->
+    <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mb-6">
+        
+        <!-- Lado esquerdo: Painel de mudança de personagem, Spots e progresso -->
+        <section class="lg:col-span-3 flex flex-col justify-between gap-4">
+            <div class="paper-card rounded-none p-4 flex-grow flex flex-col gap-4">
+                
+                <!-- Selector de Personajes (Stan, Wendy, Kyle, Kenny) -->
+                <div class="bg-[#efe7d3] border-3 border-black p-3 shadow-[4px_4px_0px_black] relative">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-amber-100/70 border border-dashed border-gray-400 rotate-[-1deg]"></div>
+                    
+                    <div class="grid grid-cols-2 gap-2 mb-2 mt-1">
+                        <!-- Stan -->
+                        <button onclick="changeCharacter('stan')" id="char-btn-stan" class="border-2 border-black bg-white hover:bg-sky-50 p-1.5 rounded-none flex flex-col items-center justify-center transition-all shadow-[2px_2px_0px_rgba(0,0,0,1)] relative overflow-hidden">
+                            <svg viewBox="0 0 100 110" class="w-12 h-12 drop-shadow-sm">
+                                <circle cx="50" cy="55" r="30" fill="#ffdcb4" stroke="#000" stroke-width="2.5"/>
+                                <ellipse cx="40" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <ellipse cx="60" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <circle cx="44" cy="54" r="2.5" fill="#000"/>
+                                <circle cx="56" cy="54" r="2.5" fill="#000"/>
+                                <path d="M 23 45 C 23 15, 77 15, 77 45 Z" fill="#3498db" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="50" cy="18" r="6" fill="#e74c3c" stroke="#000" stroke-width="1.8"/>
+                                <path d="M 21 42 Q 50 32 79 42 L 77 48 Q 50 38 23 48 Z" fill="#e74c3c" stroke="#000" stroke-width="1.8"/>
+                            </svg>
+                            <span class="text-[9px] font-black uppercase mt-1">STAN</span>
+                            <div id="badge-stan" class="absolute top-0.5 right-0.5 bg-green-500 border border-black w-2.5 h-2.5 rounded-full"></div>
+                        </button>
+                        
+                        <!-- Wendy -->
+                        <button onclick="changeCharacter('wendy')" id="char-btn-wendy" class="border-2 border-black bg-white hover:bg-pink-50 p-1.5 rounded-none flex flex-col items-center justify-center transition-all shadow-[2px_2px_0px_rgba(0,0,0,1)] relative overflow-hidden">
+                            <svg viewBox="0 0 100 110" class="w-12 h-12 drop-shadow-sm">
+                                <path d="M 20 50 Q 15 95 30 100 L 70 100 Q 85 95 80 50 Z" fill="#1a1a1a" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="50" cy="55" r="30" fill="#ffdcb4" stroke="#000" stroke-width="2.5"/>
+                                <ellipse cx="40" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <ellipse cx="60" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <circle cx="44" cy="54" r="2.5" fill="#000"/>
+                                <circle cx="56" cy="54" r="2.5" fill="#000"/>
+                                <path d="M 20 45 C 10 20, 90 20, 80 45 Z" fill="#ff5fa2" stroke="#000" stroke-width="2.5"/>
+                                <path d="M 19 43 Q 50 32 81 43 L 79 49 Q 50 38 21 49 Z" fill="#2c3e50" stroke="#000" stroke-width="1.5"/>
+                                <circle cx="50" cy="20" r="5" fill="#000" stroke="#000" stroke-width="1.5"/>
+                            </svg>
+                            <span class="text-[9px] font-black uppercase mt-1">WENDY</span>
+                            <div id="badge-wendy" class="absolute top-0.5 right-0.5 bg-green-500 border border-black w-2.5 h-2.5 rounded-full hidden"></div>
+                        </button>
+
+                        <!-- Kyle -->
+                        <button onclick="changeCharacter('kyle')" id="char-btn-kyle" class="border-2 border-black bg-white hover:bg-green-50 p-1.5 rounded-none flex flex-col items-center justify-center transition-all shadow-[2px_2px_0px_rgba(0,0,0,1)] relative overflow-hidden">
+                            <svg viewBox="0 0 100 110" class="w-12 h-12 drop-shadow-sm">
+                                <circle cx="50" cy="55" r="30" fill="#ffdcb4" stroke="#000" stroke-width="2.5"/>
+                                <ellipse cx="40" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <ellipse cx="60" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                                <circle cx="44" cy="54" r="2.5" fill="#000"/>
+                                <circle cx="56" cy="54" r="2.5" fill="#000"/>
+                                <!-- Kyle Green Earflap Hat -->
+                                <path d="M 20 42 C 20 15, 80 15, 80 42 Z" fill="#2ecc71" stroke="#000" stroke-width="2.5"/>
+                                <rect x="14" y="38" width="10" height="25" rx="3" fill="#2ecc71" stroke="#000" stroke-width="2"/>
+                                <rect x="76" y="38" width="10" height="25" rx="3" fill="#2ecc71" stroke="#000" stroke-width="2"/>
+                                <path d="M 23 44 L 77 44 L 70 34 L 30 34 Z" fill="#ff7f27" stroke="#000" stroke-width="2"/>
+                            </svg>
+                            <span class="text-[9px] font-black uppercase mt-1">KYLE</span>
+                            <div id="badge-kyle" class="absolute top-0.5 right-0.5 bg-green-500 border border-black w-2.5 h-2.5 rounded-full hidden"></div>
+                        </button>
+
+                        <!-- Kenny -->
+                        <button onclick="changeCharacter('kenny')" id="char-btn-kenny" class="border-2 border-black bg-white hover:bg-orange-50 p-1.5 rounded-none flex flex-col items-center justify-center transition-all shadow-[2px_2px_0px_rgba(0,0,0,1)] relative overflow-hidden">
+                            <svg viewBox="0 0 100 110" class="w-12 h-12 drop-shadow-sm">
+                                <circle cx="50" cy="55" r="30" fill="#ffdcb4" stroke="#000" stroke-width="2.5"/>
+                                <!-- Kenny Orange Hood wrapping face -->
+                                <circle cx="50" cy="55" r="29" fill="#ff7f27" stroke="#000" stroke-width="2.5" />
+                                <ellipse cx="50" cy="55" rx="18" ry="21" fill="#2d1a10" stroke="#000" stroke-width="2" />
+                                <ellipse cx="50" cy="55" rx="14.5" ry="16.5" fill="#ffdcb4" />
+                                <ellipse cx="44" cy="53" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="1.8"/>
+                                <ellipse cx="56" cy="53" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="1.8"/>
+                                <circle cx="44" cy="53" r="2" fill="#000"/>
+                                <circle cx="56" cy="53" r="2" fill="#000"/>
+                            </svg>
+                            <span class="text-[9px] font-black uppercase mt-1">KENNY</span>
+                            <div id="badge-kenny" class="absolute top-0.5 right-0.5 bg-green-500 border border-black w-2.5 h-2.5 rounded-full hidden"></div>
+                        </button>
+                    </div>
+                    <div class="text-center font-extrabold text-sm uppercase tracking-wide border-t-2 border-black pt-1">
+                        Change Character
+                    </div>
+                </div>
+
+                <!-- CAMBIO DE LUGAR (Spot Selector) - Dedicado y súper visible -->
+                <div class="bg-[#efe7d3] border-3 border-black p-3 shadow-[4px_4px_0px_black] relative">
+                    <div class="text-xs font-black uppercase text-center mb-2 tracking-wide border-b-2 border-black pb-1">
+                        Change Spot / Cambiar Lugar
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setSpot('classroom')" class="bg-white border-2 border-black text-[9px] py-1 font-black uppercase hover:bg-amber-100 transition-all shadow-[2px_2px_0px_black]">Aula</button>
+                        <button onclick="setSpot('bus_stop')" class="bg-white border-2 border-black text-[9px] py-1 font-black uppercase hover:bg-amber-100 transition-all shadow-[2px_2px_0px_black]">Parada</button>
+                        <button onclick="setSpot('neighborhood')" class="bg-white border-2 border-black text-[9px] py-1 font-black uppercase hover:bg-amber-100 transition-all shadow-[2px_2px_0px_black]">Calle</button>
+                    </div>
+                </div>
+
+                <!-- Barra de progresso de vocabulário aprendido -->
+                <div class="bg-white border-3 border-black p-3 shadow-[3px_3px_0px_black]">
+                    <div class="w-full bg-gray-200 border-2 border-black h-7 relative">
+                        <div id="progress-fill" class="bg-teal-500 h-full transition-all duration-500" style="width: 33%"></div>
+                        <span id="progress-text" class="absolute inset-0 flex items-center justify-center text-xs font-black text-black">15/45 WORDS LEARNED</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Columna central: Ambiente de South Park com cenário dinâmico mutável -->
+        <section id="spot-container" class="lg:col-span-6 bg-[#df9a65] border-4 border-black relative overflow-hidden flex flex-col justify-between p-3 min-h-[460px] shadow-[6px_6px_0px_rgba(0,0,0,1)] transition-colors duration-500">
+            
+            <!-- Cenário de Fundo (Injetado dinamicamente por JS) -->
+            <div id="spot-background" class="absolute inset-0 pointer-events-none z-0"></div>
+
+            <!-- Balão de fala interativo dentro do cenário -->
+            <div id="sp-speech" class="absolute top-20 left-1/2 -translate-x-1/2 bg-white rounded-xl p-2.5 border-3 border-black max-w-[260px] text-xs font-bold text-black opacity-0 transform translate-y-2 transition-all duration-300 pointer-events-none z-30 shadow-md">
+                <div class="absolute left-1/2 bottom-[-11px] -translate-x-1/2 w-5 h-5 bg-white rotate-45 border-r-3 border-b-3 border-black"></div>
+                <p id="sp-speech-text" class="text-center">"Respeto mi estilo!"</p>
+            </div>
+
+            <!-- Banner "Avatar: normal" combinando exatamente com o design -->
+            <div class="z-10 self-end bg-[#efe7d3] border-3 border-black px-4 py-1 shadow-[3px_3px_0px_black] text-center min-w-[140px] mt-2 mr-2">
+                <span class="text-[10px] uppercase font-bold text-gray-500 block leading-tight">Avatar:</span>
+                <span id="avatar-label" class="text-sm font-extrabold text-black uppercase">normal</span>
+            </div>
+
+            <!-- Canvas de espaço de trabalho do personagem -->
+            <div class="w-full flex-grow flex items-end justify-center z-10 relative overflow-hidden" style="height: 310px;">
+                
+                <!-- Suporte da mesa / plataforma de South Park -->
+                <div id="character-platform" class="absolute bottom-0 w-60 h-7 bg-[#9c663c] border-t-3 border-x-3 border-black rounded-t z-0 shadow-inner"></div>
+
+                <!-- Mascote: Toallín (Towelie) PURPLE (#9b59b6) chiquito ao lado, fofo e em estilo desenho animado -->
+                <div id="towelie-pet" class="absolute bottom-6 left-10 w-14 h-20 z-20 transition-all pointer-events-none">
+                    <svg viewBox="0 0 80 120" class="w-full h-full drop-shadow-[2px_2px_0px_rgba(0,0,0,0.2)]">
+                        <!-- Corpo da Toalha (Pintado de Morado/Purple oficial #9b59b6) -->
+                        <rect x="15" y="15" width="50" height="85" rx="5" fill="#9b59b6" stroke="#000" stroke-width="3" />
+                        <!-- Listras Brancas da Toalha Superior -->
+                        <rect x="15" y="24" width="50" height="3.5" fill="#fff" />
+                        <rect x="15" y="31" width="50" height="3.5" fill="#fff" />
+                        <!-- Listras Brancas da Toalha Inferior -->
+                        <rect x="15" y="80" width="50" height="3.5" fill="#fff" />
+                        <rect x="15" y="87" width="50" height="3.5" fill="#fff" />
+                        <!-- Olhos grandes de Toallín -->
+                        <ellipse cx="32" cy="46" rx="9" ry="12" fill="#fff" stroke="#000" stroke-width="2.5" />
+                        <ellipse cx="48" cy="46" rx="9" ry="12" fill="#fff" stroke="#000" stroke-width="2.5" />
+                        <!-- Veias vermelhas de Toallín -->
+                        <path d="M 27 40 Q 30 42 30 38" stroke="#ff7675" stroke-width="1" fill="none" />
+                        <path d="M 53 40 Q 50 42 50 38" stroke="#ff7675" stroke-width="1" fill="none" />
+                        <!-- Pupilas de Toallín -->
+                        <circle cx="34" cy="48" r="3" fill="#000" />
+                        <circle cx="46" cy="48" r="3" fill="#000" />
+                        <!-- Boca rindo -->
+                        <path d="M 35 68 Q 40 73 45 68" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" />
+                        <!-- Bochechas rosadas -->
+                        <circle cx="27" cy="67" r="3" fill="#ff7675" opacity="0.6" />
+                        <circle cx="53" cy="67" r="3" fill="#ff7675" opacity="0.6" />
+                        <!-- Braços fininhos levantados -->
+                        <path d="M 15 58 Q 5 62 8 72" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" />
+                        <path d="M 65 58 Q 75 62 72 72" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" />
+                        <!-- Pernas de traço pretas -->
+                        <path d="M 30 100 L 30 112 L 24 112" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" />
+                        <path d="M 50 100 L 50 112 L 56 112" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <!-- Personagem SVG Mestre de South Park com renderização limpa -->
+                <svg id="southpark-svg" viewBox="0 0 400 480" class="w-full max-w-[245px] h-[340px] drop-shadow-[5px_5px_0px_rgba(0,0,0,0.3)] z-10">
+                    
+                    <!-- 1. Camada trasera de cabelo (Wendy / Kyle) -->
+                    <g id="sp-hair-back"></g>
+
+                    <!-- 2. Camada de pies / zapatos (Posicionada abajo de las piernas) -->
+                    <g id="sp-feet">
+                        <!-- Pie izquierdo -->
+                        <path id="sp-foot-l" d="M 134,420 C 134,400 196,400 196,420 C 196,432 134,432 134,420 Z" fill="#2c3e50" stroke="#000" stroke-width="4" />
+                        <!-- Pie derecho -->
+                        <path id="sp-foot-r" d="M 204,420 C 204,400 266,400 266,420 C 266,432 204,432 204,420 Z" fill="#2c3e50" stroke="#000" stroke-width="4" />
+                    </g>
+                    <g id="layer-shoes"></g>
+
+                    <!-- 3. Camada de calças / pernas -->
+                    <g id="sp-legs">
+                        <path id="sp-leg-l" d="M 144,360 C 134,380 142,420 156,420 L 198,420 C 198,390 192,360 192,360 Z" fill="#2980b9" stroke="#000" stroke-width="4" />
+                        <path id="sp-leg-r" d="M 208,360 C 208,390 202,420 244,420 C 258,420 266,380 256,360 Z" fill="#2980b9" stroke="#000" stroke-width="4" />
+                        <line x1="200" y1="365" x2="200" y2="415" stroke="#000" stroke-width="4" />
+                    </g>
+                    <g id="layer-bottoms"></g>
+
+                    <!-- 4. Camada base do tronco (Forma de pera acolhedora de South Park) -->
+                    <g id="sp-torso">
+                        <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="#8d6e63" stroke="#000" stroke-width="4" />
+                    </g>
+                    <g id="layer-tops"></g>
+
+                    <!-- 5. Braços e Mãos/Luvas (Por cima da roupa para sobreposição perfeita) -->
+                    <g id="sp-arms-hands">
+                        <!-- Braço esquerdo -->
+                        <path id="sp-arm-l-border" d="M 148 260 Q 110 290 112 325" stroke="#000" stroke-width="22" stroke-linecap="round" fill="none" />
+                        <path id="sp-arm-l" d="M 148 260 Q 110 290 112 325" stroke="#8d6e63" stroke-width="14" stroke-linecap="round" fill="none" />
+                        <!-- Luva esquerda -->
+                        <circle id="sp-hand-l" cx="112" cy="325" r="16" fill="#e74c3c" stroke="#000" stroke-width="3.5" />
+                        <circle id="sp-thumb-l" cx="120" cy="318" r="6" fill="#e74c3c" stroke="#000" stroke-width="2.5" />
+
+                        <!-- Brazo direito -->
+                        <path id="sp-arm-r-border" d="M 252 260 Q 290 290 288 325" stroke="#000" stroke-width="22" stroke-linecap="round" fill="none" />
+                        <path id="sp-arm-r" d="M 252 260 Q 290 290 288 325" stroke="#8d6e63" stroke-width="14" stroke-linecap="round" fill="none" />
+                        <!-- Luva direita -->
+                        <circle id="sp-hand-r" cx="288" cy="325" r="16" fill="#e74c3c" stroke="#000" stroke-width="3.5" />
+                        <circle id="sp-thumb-r" cx="280" cy="318" r="6" fill="#e74c3c" stroke="#000" stroke-width="2.5" />
+                    </g>
+
+                    <!-- 6. Cabeça clássica redonda e ojos juntos -->
+                    <g id="sp-head"></g>
+
+                    <!-- 7. Camada frontal de cabelo / Chapéus / Boina -->
+                    <g id="sp-hair-front"></g>
+                    <g id="layer-accessories"></g>
+                </svg>
+            </div>
+
+            <!-- Alerta flutuante discreto ao equipar roupas -->
+            <div id="sp-toast" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-yellow-400 border-3 border-black px-4 py-2 rounded-none shadow-md text-xs font-bold uppercase tracking-wider text-black hidden z-20 transition-all duration-300">
+                Item Equipped!
+            </div>
+        </section>
+
+        <!-- Lado direito: Panel de colores con crayones de cera -->
+        <section class="lg:col-span-3 flex flex-col justify-between gap-4">
+            <div class="paper-card rounded-none p-4 flex-grow flex flex-col justify-between">
+                <div>
+                    <!-- Recipiente de colores de giz de cera combinando com o layout de referência -->
+                    <div class="bg-white border-3 border-black p-4 shadow-[4px_4px_0px_black] relative">
+                        <div class="text-center font-extrabold text-lg uppercase tracking-wider border-b-2 border-black pb-2 mb-4">
+                            Color
+                        </div>
+                        
+                        <!-- Grade de giz de cera -->
+                        <div id="crayons-container" class="grid grid-cols-4 gap-2">
+                            <!-- Giz de cera renderizados aqui de forma dinâmica -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicador de categoria ativa para colorir -->
+                <div class="bg-[#efe7d3] border-3 border-black p-3 text-center mt-4 shadow-[3px_3px_0px_black]">
+                    <span class="text-[10px] uppercase font-bold text-gray-500 block leading-tight">Focus:</span>
+                    <span id="focused-category" class="text-xs font-black text-black uppercase">Tops (Camisas)</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Espaço de trabalho inferior: Os quatro painéis de grade de papelão -->
+    <section class="max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        
+        <!-- PAINEL DE PAPELÃO 1: TOPS -->
+        <div class="paper-card rounded-none p-3 flex flex-col h-[350px]">
+            <div class="bg-white text-black text-center py-1.5 border-3 border-black rounded-none mb-3">
+                <h4 class="font-black text-lg uppercase tracking-tight">TOPS</h4>
+                <span class="text-xs block font-bold text-gray-600">(Camisetas, Sudaderas, Chaquetas)</span>
+            </div>
+            <div id="grid-tops" class="grid grid-cols-2 gap-2 overflow-y-auto pr-1 grid-scroll flex-grow">
+                <!-- Tops injetados dinamicamente -->
+            </div>
+        </div>
+
+        <!-- PAINEL DE PAPELÃO 2: BOTTOMS -->
+        <div class="paper-card rounded-none p-3 flex flex-col h-[350px]">
+            <div class="bg-white text-black text-center py-1.5 border-3 border-black rounded-none mb-3">
+                <h4 class="font-black text-lg uppercase tracking-tight">BOTTOMS</h4>
+                <span class="text-xs block font-bold text-gray-600">(Pantalones, Faldas)</span>
+            </div>
+            <div id="grid-bottoms" class="grid grid-cols-2 gap-2 overflow-y-auto pr-1 grid-scroll flex-grow">
+                <!-- Bottoms injetados dinamicamente -->
+            </div>
+        </div>
+
+        <!-- PAINEL DE PAPELÃO 3: SHOES -->
+        <div class="paper-card rounded-none p-3 flex flex-col h-[350px]">
+            <div class="bg-white text-black text-center py-1.5 border-3 border-black rounded-none mb-3">
+                <h4 class="font-black text-lg uppercase tracking-tight">SHOES</h4>
+                <span class="text-xs block font-bold text-gray-600">(Zapatos)</span>
+            </div>
+            <div id="grid-shoes" class="grid grid-cols-2 gap-2 overflow-y-auto pr-1 grid-scroll flex-grow">
+                <!-- Shoes injetados dinamicamente -->
+            </div>
+        </div>
+
+        <!-- PAINEL DE PAPELÃO 4: ACCESSORIES -->
+        <div class="paper-card rounded-none p-3 flex flex-col h-[350px]">
+            <div class="bg-white text-black text-center py-1.5 border-3 border-black rounded-none mb-3">
+                <h4 class="font-black text-lg uppercase tracking-tight">ACCESSORIES</h4>
+                <span class="text-xs block font-bold text-gray-600">(Accesorios)</span>
+            </div>
+            <div id="grid-accessories" class="grid grid-cols-2 gap-2 overflow-y-auto pr-1 grid-scroll flex-grow">
+                <!-- Accessories injetados dinamicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra de utilitários do painel inferior combinando com o mockup -->
+    <footer class="max-w-7xl w-full mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 bg-white border-4 border-black p-3 shadow-[6px_6px_0px_rgba(0,0,0,1)] text-center">
+        <!-- Alternador de foco de colaração da roupa -->
+        <button onclick="toggleDyeFocus()" class="bg-white hover:bg-gray-100 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center">
+            <span class="font-black text-xs sm:text-sm uppercase tracking-wider text-black">COLOR ROPA</span>
+            <span class="text-[9px] text-gray-600 font-bold uppercase">Change Color Focus</span>
+        </button>
+
+        <!-- Botão de ligar/desligar som -->
+        <button onclick="toggleSounds()" id="btn-sounds" class="bg-white hover:bg-gray-100 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center">
+            <span class="font-black text-xs sm:text-sm uppercase tracking-wider text-black flex items-center gap-1.5 justify-center">
+                SOUNDS <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+            </span>
+            <span class="text-[9px] text-gray-600 font-bold uppercase">Sonidos</span>
+        </button>
+
+        <!-- Botão de ativação de animação -->
+        <button onclick="toggleAnimations()" id="btn-anim" class="bg-white hover:bg-gray-100 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center">
+            <span class="font-black text-xs sm:text-sm uppercase tracking-wider text-black flex items-center gap-1.5 justify-center">
+                ANIMATIONS <i id="anim-icon" class="fa-solid fa-play"></i>
+            </span>
+            <span class="text-[9px] text-gray-600 font-bold uppercase">Animaciones</span>
+        </button>
+
+        <!-- Disparador de voz de pronúncia -->
+        <button onclick="speakFullOutfit()" class="bg-white hover:bg-gray-100 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center">
+            <span class="font-black text-xs sm:text-sm uppercase tracking-wider text-black flex items-center gap-1.5 justify-center">
+                A2 PRONUNCIATION <i class="fa-solid fa-volume-high"></i>
+            </span>
+            <span class="text-[9px] text-gray-600 font-bold uppercase">Pronunciación A2</span>
+        </button>
+    </footer>
+
+    <script>
+        // Lista exata de giz de cera e valores hexadecimais para colorir
+        const crayons = [
+            { name: "Red", hex: "#e74c3c" },
+            { name: "Blue", hex: "#3498db" },
+            { name: "Green", hex: "#2ecc71" },
+            { name: "Yellow", hex: "#f1c40f" },
+            { name: "Orange", hex: "#e67e22" },
+            { name: "Black", hex: "#2c3e50" },
+            { name: "White", hex: "#ffffff" },
+            { name: "Brown", hex: "#8d6e63" }
+        ];
+
+        // Definiciones de los escenarios de South Park (Spots)
+        const spots = {
+            classroom: {
+                name: "Classroom",
+                color: "#df9a65",
+                platformClass: "bg-[#9c663c]",
+                html: `
+                    <!-- Área de fundo do quadro-negro verde -->
+                    <div class="absolute left-1/2 -translate-x-1/2 top-14 w-[92%] h-[68%] bg-[#1e352f] border-[10px] border-[#5c3a21] shadow-2xl z-0"></div>
+                    <!-- Camada de piso escolar cinza -->
+                    <div class="absolute inset-x-0 bottom-0 h-1/5 bg-[#6c7a72] border-t-4 border-black"></div>
+                    <!-- Cartaz esquerdo 1: Escola de South Park (Kenny) -->
+                    <div class="absolute left-3 top-4 w-[60px] h-[90px] bg-[#fdfaf2] border-2 border-black rotate-[-3deg] p-1 shadow-md z-10">
+                        <div class="bg-orange-500 w-full h-[52px] border border-black flex flex-col items-center justify-center relative overflow-hidden">
+                            <circle cx="26" cy="28" r="14" fill="#ff7f27" />
+                            <ellipse cx="26" cy="28" rx="8" ry="10" fill="#ffdcb4" />
+                            <circle cx="22" cy="28" r="3" fill="#fff" />
+                            <circle cx="30" cy="28" r="3" fill="#fff" />
+                        </div>
+                        <div class="text-[6px] font-black uppercase text-center mt-1 leading-none text-black">SOUTH PARK SCHOOL</div>
+                    </div>
+                    <!-- Janela direita mostrando montanhas com neve -->
+                    <div class="absolute right-3 top-4 w-[160px] h-[120px] bg-[#aed8f2] border-4 border-[#8b5a2b] flex flex-col justify-between shadow-lg z-10">
+                        <svg class="w-full h-full" viewBox="0 0 100 60" preserveAspectRatio="none">
+                            <polygon points="-5,60 15,35 35,60" fill="#1b4d22" />
+                            <polygon points="65,60 85,30 105,60" fill="#1b4d22" />
+                            <polygon points="10,60 50,22 90,60" fill="#ffffff" stroke="#99bbcc" stroke-width="1" />
+                            <polygon points="40,60 75,16 110,60" fill="#ffffff" stroke="#99bbcc" stroke-width="1" />
+                        </svg>
+                    </div>
+                `
+            },
+            bus_stop: {
+                name: "Bus Stop",
+                color: "#e6f2ff", // Cielo claro de invierno
+                platformClass: "bg-[#718093]", // Acera de concreto nevada
+                html: `
+                    <!-- Montañas nevadas gigantes al fondo -->
+                    <svg class="absolute inset-0 w-full h-4/5" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <polygon points="0,80 30,30 65,80" fill="#f5f6fa" stroke="#dcdde1" stroke-width="1" />
+                        <polygon points="40,80 75,20 110,80" fill="#ffffff" stroke="#dcdde1" stroke-width="1" />
+                        <!-- Pinos verdes estilo South Park -->
+                        <polygon points="10,80 20,55 30,80" fill="#2f3640" />
+                        <polygon points="75,80 85,50 95,80" fill="#2c3e50" />
+                    </svg>
+                    <!-- Capa de nieve en el suelo -->
+                    <div class="absolute inset-x-0 bottom-0 h-1/4 bg-[#f1f2f6] border-t-4 border-black"></div>
+                    <!-- El icónico letrero de "South Park Bus Stop" -->
+                    <div class="absolute right-6 top-8 w-20 h-44 z-10 flex flex-col items-center">
+                        <line x1="40" y1="20" x2="40" y2="176" stroke="#2c3e50" stroke-width="5" />
+                        <div class="w-16 h-16 bg-[#f1c40f] border-3 border-black flex flex-col justify-center items-center text-center p-1 rounded-none shadow-[2px_2px_0px_black] rotate-[4deg]">
+                            <span class="text-[6px] font-black text-black leading-none uppercase">SOUTH PARK</span>
+                            <span class="text-[5px] font-extrabold text-black leading-none block mt-1 uppercase">BUS STOP</span>
+                        </div>
+                    </div>
+                `
+            },
+            neighborhood: {
+                name: "Snowy Neighborhood",
+                color: "#81ecec", // Cielo turquesa de South Park
+                platformClass: "bg-[#7f8c8d]", // Calle nevada
+                html: `
+                    <!-- Cerca de madera clásica de South Park -->
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 300" preserveAspectRatio="none">
+                        <!-- Colinas nevadas del vecindario -->
+                        <path d="M 0,220 Q 150,160 300,210 T 400,200 L 400,300 L 0,300 Z" fill="#ffffff" stroke="#b2bec3" stroke-width="2" />
+                        <!-- Cerca de madera marrón -->
+                        <rect x="0" y="195" width="400" height="8" fill="#d35400" stroke="#000" stroke-width="2" />
+                        <!-- Postes de la cerca -->
+                        <rect x="30" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="90" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="150" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="210" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="270" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="330" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                        <rect x="390" y="185" width="8" height="25" fill="#e67e22" stroke="#000" stroke-width="1.5" />
+                    </svg>
+                    <!-- Piso cubierto de nieve espesa -->
+                    <div class="absolute inset-x-0 bottom-0 h-1/5 bg-[#ffffff] border-t-4 border-black"></div>
+                `
+            }
+        };
+
+        // Base de dados de todas as 26 roupas (PANTALONES REDISEÑADOS TOTALMENTE NATURALES, NO GEOMÉTRICOS NI RÍGIDOS)
+        const clothingData = {
+            tops: {
+                hoodie: {
+                    name_en: "Hoodie", name_es: "Sudadera con capucha",
+                    svg: `<!-- Hoodie macio de feltro com dobras e bolso frontal -->
+                          <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <path d="M 148 245 Q 200 272 252 245" fill="none" stroke="#000000" stroke-width="3.5" />
+                          <!-- Dobra interna do capuz -->
+                          <path d="M 158 244 Q 200 286 242 244 Z" fill="{color}" opacity="0.95" stroke="#000000" stroke-width="2.5" />
+                          <!-- Linhas do cordão pendurado -->
+                          <path d="M 188 255 L 188 285" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                          <path d="M 212 255 L 212 285" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                          <!-- Bolso canguru -->
+                          <path d="M 172 315 C 172,315 180,365 190,365 L 210,365 C 220,365 228,315 228,315 Z" fill="{color}" opacity="0.8" stroke="#000000" stroke-width="2.5" />`
+                },
+                tshirt: {
+                    name_en: "T-shirt", name_es: "Camiseta",
+                    svg: `<!-- Camiseta padrão de gola redonda com caimento natural -->
+                          <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <!-- Gola canelada em forma de elipse macia -->
+                          <ellipse cx="200" cy="242" rx="22" ry="7" fill="#ffdcb4" stroke="#000000" stroke-width="3" />
+                          <!-- Costuras decorativas na base para textura de feltro real -->
+                          <path d="M 146,370 L 254,370" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="3,3" />`
+                },
+                jacket: {
+                    name_en: "Jacket", name_es: "Chaqueta",
+                    svg: `<!-- Jaqueta clássica com gola alta elegante e zíper central -->
+                          <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <!-- Aba da gola alta com sobreposição -->
+                          <path d="M 152 240 Q 200 282 248 240 Z" fill="#2c3e50" stroke="#000000" stroke-width="3.5" />
+                          <line x1="200" y1="240" x2="200" y2="375" stroke="#000000" stroke-width="4" />
+                          <!-- Puxador metálico do zíper de South Park -->
+                          <rect x="197" y="275" width="6" height="12" rx="2" fill="#95a5a6" stroke="#000000" stroke-width="2" />
+                          <!-- Bolsos laterais práticos -->
+                          <path d="M 154 320 L 174 340" stroke="#000000" stroke-width="3" stroke-linecap="round" />
+                          <path d="M 246 320 L 226 340" stroke="#000000" stroke-width="3" stroke-linecap="round" />`
+                },
+                shirt: {
+                    name_en: "Shirt", name_es: "Camisa",
+                    svg: `<!-- Camisa social de botão com gola dobrada e bolso no peito -->
+                          <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <!-- Gola dobrada esquerda -->
+                          <path d="M 160,240 L 182,265 L 196,240" fill="{color}" stroke="#000" stroke-width="3" />
+                          <!-- Gola dobrada direita -->
+                          <path d="M 240,240 L 218,265 L 204,240" fill="{color}" stroke="#000" stroke-width="3" />
+                          <!-- Bolso frontal da camisa -->
+                          <path d="M 152,275 C 152,275 155,305 174,305 C 174,305 174,275 152,275 Z" fill="{color}" stroke="#000" stroke-width="2.5" />
+                          <!-- Fileira de botões pretos clássicos -->
+                          <line x1="200" y1="240" x2="200" y2="375" stroke="#000000" stroke-width="4" />
+                          <circle cx="200" cy="285" r="3.5" fill="#000000" />
+                          <circle cx="200" cy="315" r="3.5" fill="#000000" />
+                          <circle cx="200" cy="345" r="3.5" fill="#000000" />`
+                },
+                coat: {
+                    name_en: "Coat", name_es: "Abrigo",
+                    svg: `<!-- Casaco de inverno estendido e volumoso para frio intenso -->
+                          <path d="M 140,240 C 120,310 124,395 144,395 L 256,395 C 276,395 280,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <!-- Gola macia do casaco com formato de pele -->
+                          <ellipse cx="200" cy="244" rx="40" ry="11" fill="#ffcc99" stroke="#000" stroke-width="3.5" />
+                          <line x1="200" y1="240" x2="200" y2="395" stroke="#000000" stroke-width="4" />
+                          <!-- Botões grandes pretos tradicionais do programa -->
+                          <circle cx="200" cy="285" r="5" fill="#000" />
+                          <circle cx="200" cy="325" r="5" fill="#000" />
+                          <circle cx="200" cy="365" r="5" fill="#000" />`
+                },
+                vest: {
+                    name_en: "Vest", name_es: "Chaleco",
+                    svg: `<!-- Colete esportivo confortável sem mangas com gola em V -->
+                          <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <!-- Abertura estilosa de gola V mostrando camisa branca embaixo -->
+                          <path d="M 170,240 L 200,280 L 230,240" fill="#ffffff" stroke="#000000" stroke-width="3.5" />`
+                }
+            },
+            bottoms: {
+                jeans: {
+                    name_en: "Jeans", name_es: "Vaqueros",
+                    svg: `<!-- Curva súper regordeta y fieltro arrugado en tobillos de Jeans reales -->
+                          <path d="M 144,360 C 134,380 142,420 156,420 L 198,420 C 198,390 192,360 192,360 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <path d="M 208,360 C 208,390 202,420 244,420 C 258,420 266,380 256,360 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <line x1="200" y1="365" x2="200" y2="415" stroke="#000" stroke-width="4" />
+                          <!-- Costuras decorativas y bolsillos -->
+                          <path d="M 142,372 C 148,375 160,375 164,368" fill="none" stroke="#fff" stroke-width="2" opacity="0.4" />
+                          <path d="M 254,372 C 248,375 236,375 232,368" fill="none" stroke="#fff" stroke-width="2" opacity="0.4" />
+                          <!-- Doblez del dobladillo en la bota del pantalón -->
+                          <path d="M 136,412 C 145,406 182,406 195,412" fill="none" stroke="#000" stroke-width="2" />
+                          <path d="M 205,412 C 218,406 254,406 264,412" fill="none" stroke="#000" stroke-width="2" />`
+                },
+                skirt: {
+                    name_en: "Skirt", name_es: "Falda",
+                    svg: `<!-- Falda tableada fluida y ondeada -->
+                          <path d="M 146,355 C 135,375 125,416 130,416 L 268,416 C 273,416 261,375 250,355 Z" fill="{color}" stroke="#000" stroke-width="4.5" />
+                          <path d="M 155,355 C 158,375 145,416 145,416" fill="none" stroke="#000" stroke-width="3" />
+                          <path d="M 178,355 C 182,375 172,416 172,416" fill="none" stroke="#000" stroke-width="3" />
+                          <path d="M 200,355 L 200,416" fill="none" stroke="#000" stroke-width="3.5" />
+                          <path d="M 222,355 C 218,375 228,416 228,416" fill="none" stroke="#000" stroke-width="3" />
+                          <path d="M 245,355 C 242,375 255,416 255,416" fill="none" stroke="#000" stroke-width="3" />`
+                },
+                shorts: {
+                    name_en: "Shorts", name_es: "Pantalones cortos",
+                    svg: `<!-- Pantalón muy corto y piernas de tono piel al descubierto -->
+                          <path d="M 146,360 L 254,360 L 254,396 C 254,396 210,398 204,396 L 200,378 L 196,396 C 190,398 146,396 146,396 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <path d="M 152,396 L 152,416 C 152,420 188,420 188,416 L 188,396" fill="#ffdcb4" stroke="#000" stroke-width="4" />
+                          <path d="M 212,396 L 212,416 C 212,420 248,420 248,416 L 248,396" fill="#ffdcb4" stroke="#000" stroke-width="4" />
+                          <line x1="200" y1="360" x2="200" y2="378" stroke="#000" stroke-width="4.5" />`
+                },
+                sweatpants: {
+                    name_en: "Sweatpants", name_es: "Pantalones deportivos",
+                    svg: `<!-- Pants súper bombachos, sueltos y con resortes arrugados en tobillos -->
+                          <path d="M 141,358 C 126,375 130,422 154,422 L 195,422 C 195,392 192,358 192,358 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <path d="M 207,358 C 207,392 204,422 245,422 C 269,422 273,375 258,358 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <!-- Elásticos en las botas de los tobillos -->
+                          <path d="M 138,414 C 145,417 180,417 190,414" fill="none" stroke="#000" stroke-width="2.5" />
+                          <path d="M 209,414 C 219,417 254,417 261,414" fill="none" stroke="#000" stroke-width="2.5" />
+                          <line x1="200" y1="360" x2="200" y2="422" stroke="#000" stroke-width="4.5" />`
+                },
+                leggings: {
+                    name_en: "Leggings", name_es: "Mallas",
+                    svg: `<!-- Mallas sumamente ceñidas y finas al cuerpo base -->
+                          <path d="M 148,362 C 140,378 144,418 156,418 L 198,418 C 198,390 194,362 194,362 Z" fill="{color}" stroke="#000000" stroke-width="3.5" />
+                          <path d="M 206,362 C 206,390 202,418 244,418 C 254,418 258,378 252,362 Z" fill="{color}" stroke="#000000" stroke-width="3.5" />
+                          <line x1="200" y1="365" x2="200" y2="418" stroke="#000" stroke-width="3.5" />`
+                },
+                trousers: {
+                    name_en: "Trousers", name_es: "Pantalones de vestir",
+                    svg: `<!-- Caída formal recta clásica con línea de planchado sutil frontal -->
+                          <path d="M 144,360 C 132,380 140,420 156,420 L 198,420 C 198,390 192,360 192,360 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <path d="M 208,360 C 208,390 202,420 244,420 C 258,420 266,380 256,360 Z" fill="{color}" stroke="#000000" stroke-width="4.5" />
+                          <line x1="168" y1="364" x2="168" y2="416" stroke="#000" stroke-width="1.5" opacity="0.3" />
+                          <line x1="232" y1="364" x2="232" y2="416" stroke="#000" stroke-width="1.5" opacity="0.3" />
+                          <line x1="200" y1="365" x2="200" y2="420" stroke="#000" stroke-width="4.5" />`
+                }
+            },
+            shoes: {
+                sneakers: {
+                    name_en: "Sneakers", name_es: "Tenis/Zapatillas",
+                    svg: `<path d="M 134,420 C 134,400 196,400 196,420 C 196,432 134,432 134,420 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <path d="M 138,421 Q 165,410 192,421" fill="none" stroke="#ffffff" stroke-width="2.5" />
+                          <path d="M 204,420 C 204,400 266,400 266,420 C 266,432 204,432 204,420 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <path d="M 208,421 Q 235,410 262,421" fill="none" stroke="#ffffff" stroke-width="2.5" />`
+                },
+                boots: {
+                    name_en: "Boots", name_es: "Botas",
+                    svg: `<path d="M 134,410 L 196,410 L 196,430 L 134,430 Z" fill="{color}" stroke="#000" stroke-width="4" />
+                          <path d="M 204,410 L 266,410 L 266,430 L 204,430 Z" fill="{color}" stroke="#000" stroke-width="4" />
+                          <rect x="131" y="423" width="68" height="9" rx="3" fill="#000" />
+                          <rect x="201" y="423" width="68" height="9" rx="3" fill="#000" />`
+                },
+                sandals: {
+                    name_en: "Sandals", name_es: "Sandalias",
+                    svg: `<path d="M 134,420 C 134,405 196,405 196,420 Z" fill="#c69c6d" stroke="#000" stroke-width="3.5" />
+                          <path d="M 142,416 Q 165,406 188,416" fill="none" stroke="{color}" stroke-width="4" />
+                          <path d="M 204,420 C 204,405 266,405 266,420 Z" fill="#c69c6d" stroke="#000" stroke-width="3.5" />
+                          <path d="M 212,416 Q 235,406 258,416" fill="none" stroke="{color}" stroke-width="4" />`
+                },
+                slippers: {
+                    name_en: "Slippers", name_es: "Zapatillas de casa",
+                    svg: `<path d="M 134,420 C 134,400 196,400 196,420 Z" fill="{color}" stroke="#000000" stroke-width="3.5" />
+                          <circle cx="165" cy="410" r="8" fill="#ffffff" stroke="#000" stroke-width="2" />
+                          <path d="M 204,420 C 204,400 266,400 266,420 Z" fill="{color}" stroke="#000000" stroke-width="3.5" />
+                          <circle cx="235" cy="410" r="8" fill="#ffffff" stroke="#000" stroke-width="2" />`
+                },
+                dressshoes: {
+                    name_en: "Dress Shoes", name_es: "Zapatos de vestir",
+                    svg: `<path d="M 134,420 C 134,400 196,400 196,420 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <path d="M 204,420 C 204,400 266,400 266,420 Z" fill="{color}" stroke="#000000" stroke-width="4" />`
+                },
+                rainboots: {
+                    name_en: "Rain Boots", name_es: "Botas de agua",
+                    svg: `<path d="M 132,390 L 198,390 L 196,430 L 134,430 Z" fill="{color}" stroke="#000" stroke-width="4" />
+                          <path d="M 202,390 L 268,390 L 266,430 L 204,430 Z" fill="{color}" stroke="#000" stroke-width="4" />`
+                }
+            },
+            accessories: {
+                cap: {
+                    name_en: "Cap", name_es: "Gorra",
+                    svg: `<!-- Boné esportivo de aba curva clássico de desenho -->
+                          <path d="M 126 148 C 126 90, 274 90, 274 148 Z" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <circle cx="200" cy="94" r="14" fill="#ff2a2a" stroke="#000000" stroke-width="3.5" />
+                          <path d="M 120 140 Q 200 125 280 140 L 277 158 Q 200 143 123 158 Z" fill="#ff2a2a" stroke="#000000" stroke-width="3.5" />`
+                },
+                hat: {
+                    name_en: "Hat", name_es: "Sombrero",
+                    svg: `<!-- Chapéu de feltro de aba larga elegante -->
+                          <path d="M 120 150 C 110 100, 290 100, 280 150 Z" fill="{color}" stroke="#000" stroke-width="4" />
+                          <ellipse cx="200" cy="115" rx="14" ry="14" fill="#ff2a2a" stroke="#000" stroke-width="3" />`
+                },
+                scarf: {
+                    name_en: "Scarf", name_es: "Bufanda",
+                    svg: `<!-- Cachecol macio enrolado com pontas soltas na jaqueta -->
+                          <rect x="156" y="235" width="88" height="20" rx="6" fill="{color}" stroke="#000" stroke-width="4" />
+                          <path d="M 165 250 L 158 315 L 180 315 L 182 250 Z" fill="{color}" stroke="#000" stroke-width="3.5" />`
+                },
+                gloves: {
+                    name_en: "Gloves", name_es: "Guantes",
+                    svg: `<!-- Luvas de frio quentinhas de feltro sobre as mãos -->
+                          <circle cx="110" cy="320" r="18" fill="{color}" stroke="#000000" stroke-width="4" />
+                          <circle cx="290" cy="320" r="18" fill="{color}" stroke="#000000" stroke-width="4" />`
+                },
+                necklace: {
+                    name_en: "Necklace", name_es: "Collar",
+                    svg: `<!-- Colar dourado de corrente com pingente redondo grande -->
+                          <path d="M 165 252 Q 200 285 235 252" fill="none" stroke="{color}" stroke-width="5" />
+                          <circle cx="200" cy="275" r="8" fill="#f1c40f" stroke="#000" stroke-width="2.5" />`
+                },
+                watch: {
+                    name_en: "Watch", name_es: "Reloj",
+                    svg: `<!-- Relógio de pulso clássico com visor redondo colorido -->
+                          <rect x="274" y="312" width="24" height="12" fill="#333" />
+                          <circle cx="286" cy="318" r="9" fill="{color}" stroke="#000" stroke-width="2" />`
+                },
+                headphones: {
+                    name_en: "Headphones", name_es: "Auriculares",
+                    svg: `<!-- Headset gamer acolchoado sobre a cabeça -->
+                          <path d="M 128 165 A 72 72 0 0 1 272 165" fill="none" stroke="{color}" stroke-width="8" stroke-linecap="round" />
+                          <path d="M 128 165 A 72 72 0 0 1 272 165" fill="none" stroke="#000" stroke-width="2.5" />
+                          <rect x="112" y="150" width="18" height="32" rx="6" fill="{color}" stroke="#000" stroke-width="4" />
+                          <rect x="270" y="150" width="18" height="32" rx="6" fill="{color}" stroke="#000" stroke-width="4" />`
+                },
+                backpack: {
+                    name_en: "Backpack", name_es: "Mochila",
+                    svg: `<!-- Alças de mochila escolar se sobrepondo sobre os ombros -->
+                          <path d="M 140 262 Q 155 290 152 320" fill="none" stroke="{color}" stroke-width="9" stroke-linecap="round" />
+                          <path d="M 140 262 Q 155 290 152 320" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" />
+                          <path d="M 260 262 Q 245 290 248 320" fill="none" stroke="{color}" stroke-width="9" stroke-linecap="round" />
+                          <path d="M 260 262 Q 245 290 248 320" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" />`
+                }
+            }
+        };
+
+        // Representações das bases de Stan, Wendy, Kyle, Kenny com escalamento preciso do retrato
+        const characterBases = {
+            stan: {
+                label: "Stan Base",
+                backHair: ``,
+                frontHair: `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <!-- Domo azul clássico do gorro do Stan -->
+                        <path d="M 23 45 C 23 15, 77 15, 77 45 Z" fill="#3498db" stroke="#000" stroke-width="2.5"/>
+                        <!-- Pompão macio de feltro vermelho do gorro -->
+                        <circle cx="50" cy="18" r="6" fill="#e74c3c" stroke="#000" stroke-width="1.8"/>
+                        <!-- Doblez rojo del gorro -->
+                        <path d="M 21 42 Q 50 32 79 42 L 77 48 Q 50 38 23 48 Z" fill="#e74c3c" stroke="#000" stroke-width="1.8"/>
+                    </g>
+                `
+            },
+            wendy: {
+                label: "Wendy Base",
+                backHair: `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <!-- Cabelo liso longo de feltro preto da Wendy -->
+                        <path d="M 20 50 Q 15 95 30 100 L 70 100 Q 85 95 80 50 Z" fill="#1a1a1a" stroke="#000" stroke-width="2.5"/>
+                    </g>
+                `,
+                frontHair: `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <!-- Mechones delanteros laterales de Wendy cayendo sobre las mejillas -->
+                        <path d="M 22 45 Q 16 75 22 80 Q 25 80 25 70 C 22 60 22 50 25 45" fill="#1a1a1a" stroke="#000" stroke-width="1" />
+                        <path d="M 78 45 Q 84 75 78 80 Q 75 80 75 70 C 78 60 78 50 75 45" fill="#1a1a1a" stroke="#000" stroke-width="1" />
+                        <!-- El icónico flequillo de 3 picos en la frente de Wendy -->
+                        <polygon points="50,55 45,47 55,47" fill="#1a1a1a" stroke="#000" stroke-width="0.8" />
+                        <polygon points="34,53 30,47 39,47" fill="#1a1a1a" stroke="#000" stroke-width="0.8" />
+                        <polygon points="66,53 61,47 70,47" fill="#1a1a1a" stroke="#000" stroke-width="0.8" />
+                        <!-- Boina rosa característica oficial da Wendy -->
+                        <g id="wendy-beret">
+                            <!-- Copa principal da boina rosa -->
+                            <path d="M 20 45 C 10 20, 90 20, 80 45 Z" fill="#ff5fa2" stroke="#000" stroke-width="2.5"/>
+                            <!-- Faixa de contorno preta na testa -->
+                            <path d="M 19 43 Q 50 32 81 43 L 79 49 Q 50 38 21 49 Z" fill="#2c3e50" stroke="#000" stroke-width="1.5"/>
+                            <!-- Botão preto da ponta da boina -->
+                            <circle cx="50" cy="20" r="5" fill="#000" stroke="#000" stroke-width="1.5"/>
+                        </g>
+                    </g>
+                `
+            },
+            kyle: {
+                label: "Kyle Base",
+                backHair: ``,
+                frontHair: `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <!-- Kyle Green Earflap Hat -->
+                        <path d="M 20 42 C 20 15, 80 15, 80 42 Z" fill="#2ecc71" stroke="#000" stroke-width="2.5"/>
+                        <rect x="14" y="38" width="10" height="25" rx="3" fill="#2ecc71" stroke="#000" stroke-width="2"/>
+                        <rect x="76" y="38" width="10" height="25" rx="3" fill="#2ecc71" stroke="#000" stroke-width="2"/>
+                        <path d="M 23 44 L 77 44 L 70 34 L 30 34 Z" fill="#ff7f27" stroke="#000" stroke-width="2"/>
+                    </g>
+                `
+            },
+            kenny: {
+                // Para Kenny, dibujamos la capucha y la cara juntas en sp-head para que no interfieran con las de Stan/Kyle/Wendy
+                label: "Kenny Base",
+                backHair: ``,
+                frontHair: ``
+            }
+        };
+
+        // Estado ativo da aplicação
+        let state = {
+            activeCharacter: "stan",
+            dyeFocus: "tops",
+            activeSpot: "classroom", // Spot ativo padrão
+            wardrobe: {
+                tops: "", // Começa vazio para exibir o casaco padrão de South Park
+                bottoms: "",
+                shoes: "",
+                accessories: ""
+            },
+            colors: {
+                tops: "#8d6e63", // Marrom oficial do casaco do Stan
+                bottoms: "#2980b9", // Azul oficial da calça do Stan
+                shoes: "#2c3e50",
+                accessories: "#3498db"
+            },
+            soundsEnabled: true,
+            animationMode: "none",
+            learnedWords: new Set(["hoodie", "tshirt", "jacket", "shirt", "coat", "vest", "jeans", "skirt", "shorts", "sweatpants", "leggings", "trousers", "sneakers", "boots", "cap", "hat", "scarf", "gloves"]) // 15 palavras iniciais aprendidas para progresso
+        };
+
+        window.onload = function() {
+            renderCrayons();
+            renderCategoryGrids();
+            updateSpotUI();
+            updateCharacterSVG();
+            updateInterfaceLabels();
+            
+            setTimeout(() => {
+                showSpeechBubble("Dude! Respeto mi estilo!");
+                speakText("Look at my style!");
+            }, 1000);
+        };
+
+        function renderCrayons() {
+            const container = document.getElementById('crayons-container');
+            container.innerHTML = '';
+
+            crayons.forEach(c => {
+                const button = document.createElement('button');
+                button.onclick = () => selectColor(c.hex, c.name);
+                button.className = "flex flex-col items-center justify-between p-1 border-2 border-black rounded-none bg-white hover:-translate-y-1 hover:shadow-md transition-all active:translate-y-0.5";
+                
+                button.innerHTML = `
+                    <svg viewBox="0 0 30 70" class="w-8 h-14">
+                        <polygon points="15,2 5,18 25,18" fill="${c.hex}" stroke="#000" stroke-width="2.5"/>
+                        <rect x="5" y="18" width="20" height="42" fill="${c.hex}" stroke="#000" stroke-width="2.5"/>
+                        <rect x="5" y="28" width="20" height="14" fill="#fff" opacity="0.6" stroke="#000" stroke-width="1"/>
+                        <line x1="5" y1="35" x2="25" y2="35" stroke="#000" stroke-width="1.5" />
+                    </svg>
+                    <span class="text-[9px] font-black text-black uppercase mt-1 truncate w-full text-center">${c.name}</span>
+                `;
+                container.appendChild(button);
+            });
+        }
+
+        function renderCategoryGrids() {
+            const categories = ['tops', 'bottoms', 'shoes', 'accessories'];
+            
+            categories.forEach(category => {
+                const container = document.getElementById(`grid-${category}`);
+                container.innerHTML = '';
+
+                // Opção vazia de remover roupa
+                const removeCard = document.createElement('div');
+                removeCard.onclick = () => selectGarment(category, '');
+                removeCard.className = `inner-paper-card rounded-none p-2 flex flex-col items-center justify-center cursor-pointer hover:bg-red-100 transition-all text-center h-[105px] bg-white`;
+                removeCard.innerHTML = `
+                    <i class="fa-solid fa-ban text-lg text-red-500 mb-1"></i>
+                    <span class="text-[10px] font-black uppercase block text-red-600">No Item</span>
+                    <span class="text-[8px] text-gray-500 block uppercase font-bold">(Quitar)</span>
+                `;
+                container.appendChild(removeCard);
+
+                // Carregar itens dinâmicos do banco de dados
+                const items = clothingData[category];
+                Object.keys(items).forEach(key => {
+                    const item = items[key];
+                    const isActive = state.wardrobe[category] === key;
+                    
+                    let previewColor = "#eaeaea";
+                    if (key === "hoodie") previewColor = "#e74c3c";
+                    if (key === "tshirt") previewColor = "#3498db";
+                    if (key === "jacket") previewColor = "#2ecc71";
+                    if (key === "shirt") previewColor = "#1abc9c";
+                    if (key === "coat") previewColor = "#8d6e63";
+                    if (key === "vest") previewColor = "#27ae60";
+
+                    if (key === "jeans") previewColor = "#3498db";
+                    if (key === "skirt") previewColor = "#e74c3c";
+                    if (key === "shorts") previewColor = "#ffdcb4"; // color piel para short preview
+                    if (key === "sweatpants") previewColor = "#2ecc71";
+                    if (key === "leggings") previewColor = "#9b59b6";
+                    if (key === "trousers") previewColor = "#2c3e50";
+
+                    if (key === "sneakers") previewColor = "#7f8c8d";
+                    if (key === "boots") previewColor = "#8d6e63";
+                    if (key === "sandals") previewColor = "#2ecc71";
+                    if (key === "slippers") previewColor = "#ff9ff3";
+                    if (key === "dressshoes") previewColor = "#5d4037";
+                    if (key === "rainboots") previewColor = "#2980b9";
+
+                    if (key === "cap") previewColor = "#3498db";
+                    if (key === "hat") previewColor = "#9b59b6";
+                    if (key === "scarf") previewColor = "#e74c3c";
+                    if (key === "gloves") previewColor = "#34495e";
+                    if (key === "necklace") previewColor = "#f1c40f";
+                    if (key === "watch") previewColor = "#e67e22";
+                    if (key === "headphones") previewColor = "#2c3e50";
+                    if (key === "backpack") previewColor = "#2980b9";
+
+                    if (isActive) {
+                        previewColor = state.colors[category];
+                    }
+
+                    const itemPreviewSvg = item.svg.replace(/{color}/g, previewColor);
+
+                    const card = document.createElement('div');
+                    card.onclick = () => selectGarment(category, key);
+                    card.className = `inner-paper-card rounded-none p-2 flex flex-col items-center justify-between cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all h-[105px] bg-white ${isActive ? 'ring-4 ring-yellow-400 bg-yellow-50' : ''}`;
+                    
+                    card.innerHTML = `
+                        <div class="w-full h-11 flex items-center justify-center overflow-hidden">
+                            <svg viewBox="100 80 200 370" class="w-full h-full drop-shadow-sm">
+                                ${itemPreviewSvg}
+                            </svg>
+                        </div>
+                        <div class="text-center w-full mt-1 border-t border-black pt-1">
+                            <span class="text-[10px] font-black text-black uppercase block leading-none truncate">${item.name_en}</span>
+                            <span class="text-[8px] text-gray-500 font-bold block leading-none truncate mt-0.5">(${item.name_es})</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        // Alterna entre los escenarios/spots clásicos
+        function setSpot(spotKey) {
+            playBeep();
+            state.activeSpot = spotKey;
+            
+            updateSpotUI();
+            
+            const spotName = spots[state.activeSpot].name;
+            showToast(`Spot: ${spotName}`);
+            speakText(`Spot changed to ${spotName}!`);
+        }
+
+        function toggleSpot() {
+            // Respeta la interfaz anterior pero redirige al nuevo setSpot secuencial
+            const order = ['classroom', 'bus_stop', 'neighborhood'];
+            let nextIndex = (order.indexOf(state.activeSpot) + 1) % order.length;
+            setSpot(order[nextIndex]);
+        }
+
+        function updateSpotUI() {
+            const container = document.getElementById('spot-container');
+            const bgElement = document.getElementById('spot-background');
+            const deskElement = document.getElementById('character-platform');
+            const activeSpotData = spots[state.activeSpot];
+
+            // Cambiar color de fondo base
+            container.style.backgroundColor = activeSpotData.color;
+
+            // Inyectar HTML del fondo
+            bgElement.innerHTML = activeSpotData.html;
+
+            // Cambiar clase o apariencia de la mesa/suplemento donde se apoya el avatar
+            deskElement.className = `absolute bottom-0 w-60 h-7 border-t-3 border-x-3 border-black rounded-t z-0 shadow-inner ${activeSpotData.platformClass}`;
+        }
+
+        function changeCharacter(charName) {
+            playBeep();
+            state.activeCharacter = charName;
+            
+            // Ocultar todos los badges
+            document.getElementById('badge-stan').classList.add('hidden');
+            document.getElementById('badge-wendy').classList.add('hidden');
+            document.getElementById('badge-kyle').classList.add('hidden');
+            document.getElementById('badge-kenny').classList.add('hidden');
+            
+            // Mostrar badge seleccionado
+            document.getElementById(`badge-${charName}`).classList.remove('hidden');
+
+            // Carga de atuendos oficiales limpios al alternar
+            if (charName === "stan") {
+                state.wardrobe.tops = "";
+                state.colors.tops = "#8d6e63"; // Marrón Stan
+                state.wardrobe.bottoms = "";
+                state.colors.bottoms = "#2980b9"; // Calça azul Stan
+                state.wardrobe.shoes = "";
+                state.colors.shoes = "#2c3e50";
+                state.wardrobe.accessories = ""; 
+                
+                showSpeechBubble("Dude! Respeto mi estilo!");
+                speakText("Stan activated!");
+            } else if (charName === "wendy") {
+                state.wardrobe.tops = "";
+                state.colors.tops = "#9c27b0"; // Casaco roxo Wendy
+                state.wardrobe.bottoms = "";
+                state.colors.bottoms = "#ffeb3b"; // Calça amarela Wendy
+                state.wardrobe.shoes = "";
+                state.colors.shoes = "#2c3e50";
+                state.wardrobe.accessories = ""; 
+
+                showSpeechBubble("Hi! Look at my beautiful beret!");
+                speakText("Wendy activated!");
+            } else if (charName === "kyle") {
+                state.wardrobe.tops = "";
+                state.colors.tops = "#ff7f27"; // Abrigo naranja kyle
+                state.wardrobe.bottoms = "";
+                state.colors.bottoms = "#8d6e63"; // Pantalón marrón kyle
+                state.wardrobe.shoes = "";
+                state.colors.shoes = "#2c3e50";
+                state.wardrobe.accessories = ""; 
+
+                showSpeechBubble("Ready to learn English!");
+                speakText("Kyle activated!");
+            } else if (charName === "kenny") {
+                state.wardrobe.tops = "";
+                state.colors.tops = "#ff7f27"; // Sudadera Kenny
+                state.wardrobe.bottoms = "";
+                state.colors.bottoms = "#ff7f27"; // Pantalón Kenny
+                state.wardrobe.shoes = "";
+                state.colors.shoes = "#2c3e50";
+                state.wardrobe.accessories = ""; 
+
+                showSpeechBubble("Mmmph mmph!");
+                speakText("Kenny activated!");
+            }
+            
+            updateCharacterSVG();
+            renderCategoryGrids();
+            updateInterfaceLabels();
+        }
+
+        function selectGarment(category, itemKey) {
+            playBeep();
+            state.wardrobe[category] = itemKey;
+            
+            state.dyeFocus = category;
+
+            if (itemKey) {
+                state.learnedWords.add(itemKey);
+                showToast(`Equipped ${clothingData[category][itemKey].name_en}!`);
+                speakText(`${hexToColorName(state.colors[category])} ${clothingData[category][itemKey].name_en}`);
+                showSpeechBubble("Awesome!");
+            } else {
+                showToast(`Removed item`);
+            }
+
+            updateCharacterSVG();
+            renderCategoryGrids();
+            updateInterfaceLabels();
+        }
+
+        function selectColor(hex, colorName) {
+            playBeep();
+            const category = state.dyeFocus;
+            state.colors[category] = hex;
+
+            const activeItem = state.wardrobe[category];
+            if (activeItem) {
+                speakText(`${colorName} ${clothingData[category][activeItem].name_en}!`);
+                showSpeechBubble(`${colorName} ${clothingData[category][activeItem].name_en}!`);
+            } else {
+                speakText(colorName);
+                showSpeechBubble(colorName);
+            }
+
+            updateCharacterSVG();
+            renderCategoryGrids();
+        }
+
+        function updateCharacterSVG() {
+            // 1. Configurar o cabelo ativo do personagem usando escala do retrato polaroid
+            const hairData = characterBases[state.activeCharacter];
+            document.getElementById('sp-hair-back').innerHTML = hairData.backHair;
+            document.getElementById('sp-hair-front').innerHTML = hairData.frontHair;
+
+            // 2. Configurar cabeça e rosto originais de forma UNIFICADA (Evita rostos invisíveis)
+            const headLayer = document.getElementById('sp-head');
+            if (state.activeCharacter === 'kenny') {
+                // Desenhar a carinha do Kenny oficial com fundo de capuz escuro clássico (#2c1b11)
+                headLayer.innerHTML = `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <!-- Capucha naranja externa de Kenny -->
+                        <circle cx="50" cy="55" r="29.5" fill="#ff7f27" stroke="#000" stroke-width="2.5" />
+                        <!-- Sombra interior de la capucha oficial (No morado!) -->
+                        <ellipse cx="50" cy="55" rx="18" ry="21" fill="#2d1a10" stroke="#000" stroke-width="2" />
+                        <!-- Rostro de piel interna visible -->
+                        <ellipse cx="50" cy="55" rx="14.5" ry="16.5" fill="#ffdcb4" />
+                        <!-- Ojos grandes característicos -->
+                        <ellipse cx="44" cy="53" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="1.8"/>
+                        <ellipse cx="56" cy="53" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="1.8"/>
+                        <!-- Pupilas negras de Kenny -->
+                        <circle cx="44" cy="53" r="2" fill="#000"/>
+                        <circle cx="56" cy="53" r="2" fill="#000"/>
+                    </g>
+                `;
+            } else {
+                // Rostro estándar para Stan, Wendy y Kyle (idéntico al icono de selección)
+                headLayer.innerHTML = `
+                    <g transform="translate(75, 27.5) scale(2.5)">
+                        <circle cx="50" cy="55" r="30" fill="#ffdcb4" stroke="#000" stroke-width="2.5"/>
+                        <ellipse cx="40" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                        <ellipse cx="60" cy="53" rx="9" ry="11" fill="#fff" stroke="#000" stroke-width="2"/>
+                        <circle cx="44" cy="54" r="2.5" fill="#000"/>
+                        <circle cx="56" cy="54" r="2.5" fill="#000"/>
+                        <path id="character-mouth" d="M 45 74 Q 50 78 55 74" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+                `;
+            }
+
+            // Ocultar boina padrão da Wendy se um boné/chapéu acessório estiver equipado
+            const beretEl = document.getElementById('wendy-beret');
+            if (beretEl) {
+                if (state.wardrobe.accessories === 'cap' || state.wardrobe.accessories === 'hat') {
+                    beretEl.setAttribute('display', 'none');
+                } else {
+                    beretEl.setAttribute('display', 'block');
+                }
+            }
+
+            // --- RESOLUÇÃO FINAL CONTRA ROUPAS ENCIMADAS (Real e Orgânico) ---
+            // Se houver uma camisa equipada, ocultamos totalmente o traço do corpo base de baixo
+            const baseTorso = document.querySelector('#sp-torso');
+            if (state.wardrobe.tops) {
+                baseTorso.setAttribute('display', 'none');
+            } else {
+                baseTorso.setAttribute('display', 'block');
+                const baseTorsoPath = baseTorso.querySelector('path');
+                if (baseTorsoPath) {
+                    let defaultTorsoColor = '#8d6e63'; // Stan
+                    if (state.activeCharacter === 'wendy') defaultTorsoColor = '#9c27b0';
+                    if (state.activeCharacter === 'kyle') defaultTorsoColor = '#ff7f27';
+                    if (state.activeCharacter === 'kenny') defaultTorsoColor = '#ff7f27';
+                    baseTorsoPath.setAttribute('fill', defaultTorsoColor);
+                }
+            }
+
+            // Oculta pernas originais se calças novas estiverem ativas
+            const baseLegL = document.getElementById('sp-leg-l');
+            const baseLegR = document.getElementById('sp-leg-r');
+            if (state.wardrobe.bottoms) {
+                if (baseLegL) baseLegL.setAttribute('display', 'none');
+                if (baseLegR) baseLegR.setAttribute('display', 'none');
+            } else {
+                if (baseLegL) {
+                    baseLegL.setAttribute('display', 'block');
+                    let defaultLegColor = '#2980b9'; // Stan
+                    if (state.activeCharacter === 'wendy') defaultLegColor = '#ffeb3b';
+                    if (state.activeCharacter === 'kyle') defaultLegColor = '#8d6e63';
+                    if (state.activeCharacter === 'kenny') defaultLegColor = '#ff7f27';
+                    baseLegL.setAttribute('fill', defaultLegColor);
+                }
+                if (baseLegR) {
+                    baseLegR.setAttribute('display', 'block');
+                    let defaultLegColor = '#2980b9';
+                    if (state.activeCharacter === 'wendy') defaultLegColor = '#ffeb3b';
+                    if (state.activeCharacter === 'kyle') defaultLegColor = '#8d6e63';
+                    if (state.activeCharacter === 'kenny') defaultLegColor = '#ff7f27';
+                    baseLegR.setAttribute('fill', defaultLegColor);
+                }
+            }
+
+            // Determinar cores de mangas e luvas dinâmicas para encaixe natural
+            let defaultArmColor = '#8d6e63';
+            if (state.activeCharacter === 'wendy') defaultArmColor = '#9c27b0';
+            if (state.activeCharacter === 'kyle') defaultArmColor = '#ff7f27';
+            if (state.activeCharacter === 'kenny') defaultArmColor = '#ff7f27';
+
+            const armColor = state.wardrobe.tops ? state.colors.tops : defaultArmColor;
+
+            let handColor = '#e74c3c'; // Stan
+            if (state.activeCharacter === 'wendy') handColor = '#f1c40f';
+            if (state.activeCharacter === 'kyle') handColor = '#2ecc71';
+            if (state.activeCharacter === 'kenny') handColor = '#8d6e63';
+            
+            if (state.wardrobe.accessories === 'gloves') {
+                handColor = state.colors.accessories;
+            }
+
+            // Se for camiseta de manga curta ou colete, os braços aparecem em tom de piel de forma realista
+            const isShortSleeve = state.wardrobe.tops === 'tshirt' || state.wardrobe.tops === 'vest';
+            const limbColor = isShortSleeve ? '#ffdcb4' : armColor;
+
+            document.getElementById('sp-arm-l').setAttribute('stroke', limbColor);
+            document.getElementById('sp-arm-r').setAttribute('stroke', limbColor);
+            document.getElementById('sp-hand-l').setAttribute('fill', handColor);
+            document.getElementById('sp-hand-r').setAttribute('fill', handColor);
+            document.getElementById('sp-thumb-l').setAttribute('fill', handColor);
+            document.getElementById('sp-thumb-r').setAttribute('fill', handColor);
+
+            const shoeColor = state.wardrobe.shoes ? state.colors.shoes : '#2c3e50';
+            document.getElementById('sp-foot-l').setAttribute('fill', shoeColor);
+            document.getElementById('sp-foot-r').setAttribute('fill', shoeColor);
+
+            // 3. Renderizado dinámico de roupas equipadas
+            // Tops (Camisas/Jaquetas)
+            const topsLayer = document.getElementById('layer-tops');
+            const equippedTops = state.wardrobe.tops;
+            if (equippedTops && clothingData.tops[equippedTops]) {
+                const color = state.colors.tops;
+                topsLayer.innerHTML = clothingData.tops[equippedTops].svg.replace(/{color}/g, color);
+            } else {
+                // Renders clásicos originales se nenhuma ropa personalizada estiver equipada
+                if (state.activeCharacter === 'stan') {
+                    topsLayer.innerHTML = `
+                        <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="#8d6e63" stroke="#000" stroke-width="4" />
+                        <line x1="200" y1="244" x2="200" y2="375" stroke="#000" stroke-width="4" />
+                        <circle cx="200" cy="295" r="4.5" fill="#000" />
+                        <circle cx="200" cy="325" r="4.5" fill="#000" />
+                        <circle cx="200" cy="355" r="4.5" fill="#000" />
+                        <!-- Colar vermelho superposto do Stan -->
+                        <path d="M 162,240 C 168,260 196,260 198,240 Z" fill="#e74c3c" stroke="#000" stroke-width="3" />
+                        <path d="M 238,240 C 232,260 204,260 202,240 Z" fill="#e74c3c" stroke="#000" stroke-width="3" />
+                    `;
+                } else if (state.activeCharacter === 'wendy') {
+                    topsLayer.innerHTML = `
+                        <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="#9c27b0" stroke="#000" stroke-width="4" />
+                        <line x1="200" y1="240" x2="200" y2="375" stroke="#000" stroke-width="4" />
+                        <!-- Colar roxo escuro da Wendy -->
+                        <path d="M 158,240 C 168,262 232,262 242,240 Z" fill="#4a148c" stroke="#000" stroke-width="3.5" />
+                    `;
+                } else if (state.activeCharacter === 'kyle') {
+                    topsLayer.innerHTML = `
+                        <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="#ff7f27" stroke="#000" stroke-width="4" />
+                        <line x1="200" y1="240" x2="200" y2="375" stroke="#000" stroke-width="4" />
+                        <!-- Gran bolso frontal de kyle -->
+                        <rect x="175" y="300" width="50" height="40" rx="3" fill="#ff7f27" stroke="#000" stroke-width="3" />
+                        <!-- Gola verde -->
+                        <path d="M 158,240 C 168,262 232,262 242,240 Z" fill="#2ecc71" stroke="#000" stroke-width="3.5" />
+                    `;
+                } else if (state.activeCharacter === 'kenny') {
+                    topsLayer.innerHTML = `
+                        <path d="M 140,240 C 122,310 128,375 146,375 L 254,375 C 272,375 278,310 260,240 Z" fill="#ff7f27" stroke="#000" stroke-width="4" />
+                        <!-- Cordas do casaco do Kenny -->
+                        <path d="M 188 255 L 188 285" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                        <path d="M 212 255 L 212 285" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                    `;
+                }
+            }
+
+            // Bottoms (Calças/Saias)
+            const bottomsLayer = document.getElementById('layer-bottoms');
+            const equippedBottoms = state.wardrobe.bottoms;
+            if (equippedBottoms && clothingData.bottoms[equippedBottoms]) {
+                const color = state.colors.bottoms;
+                bottomsLayer.innerHTML = clothingData.bottoms[equippedBottoms].svg.replace(/{color}/g, color);
+            } else {
+                bottomsLayer.innerHTML = ''; 
+            }
+
+            // Sapatos e Acessórios
+            const categories = ['shoes', 'accessories'];
+            categories.forEach(cat => {
+                const layer = document.getElementById(`layer-${cat}`);
+                const equipped = state.wardrobe[cat];
+                if (equipped && clothingData[cat][equipped]) {
+                    const color = state.colors[cat];
+                    layer.innerHTML = clothingData[cat][equipped].svg.replace(/{color}/g, color);
+                } else {
+                    layer.innerHTML = '';
+                }
+            });
+
+            // Medidor de progresso
+            const maxWords = 45;
+            const count = state.learnedWords.size;
+            const pct = Math.min(100, (count / maxWords) * 100);
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+            document.getElementById('progress-text').innerText = `${count}/${maxWords} WORDS LEARNED`;
+        }
+
+        function updateInterfaceLabels() {
+            const currentObj = state.wardrobe.tops;
+            document.getElementById('avatar-label').innerText = currentObj ? clothingData.tops[currentObj].name_en : "normal";
+            
+            const catTranslations = {
+                tops: "Tops (Camisas / Chaquetas)",
+                bottoms: "Bottoms (Pantalones / Faldas)",
+                shoes: "Shoes (Zapatos)",
+                accessories: "Accessories (Accesorios)"
+            };
+            document.getElementById('focused-category').innerText = catTranslations[state.dyeFocus];
+        }
+
+        function toggleDyeFocus() {
+            playBeep();
+            const order = ['tops', 'bottoms', 'shoes', 'accessories'];
+            let nextIndex = (order.indexOf(state.dyeFocus) + 1) % order.length;
+            state.dyeFocus = order[nextIndex];
+            updateInterfaceLabels();
+        }
+
+        function toggleSounds() {
+            state.soundsEnabled = !state.soundsEnabled;
+            const btn = document.getElementById('btn-sounds');
+            const icon = document.getElementById('sound-icon');
+            
+            if (state.soundsEnabled) {
+                btn.className = "bg-white hover:bg-gray-100 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center";
+                icon.className = "fa-solid fa-volume-high";
+                speakText("Sounds on!");
+            } else {
+                btn.className = "bg-red-100 hover:bg-red-200 border-3 border-black py-2.5 px-3 rounded-none shadow-[3px_3px_0px_black] transition-all flex flex-col items-center justify-center";
+                icon.className = "fa-solid fa-volume-xmark";
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function toggleAnimations() {
+            playBeep();
+            const charSvg = document.getElementById('southpark-svg');
+            const towelie = document.getElementById('towelie-pet');
+            const icon = document.getElementById('anim-icon');
+            
+            if (state.animationMode === "none") {
+                state.animationMode = "bounce";
+                charSvg.className = "w-full max-w-[245px] h-[340px] drop-shadow-[5px_5px_0px_rgba(0,0,0,0.3)] z-10 bouncing-character";
+                towelie.className = "absolute bottom-6 left-10 w-14 h-20 z-20 transition-all pointer-events-none towelie-animated";
+                icon.className = "fa-solid fa-pause";
+                speakText("Let's dance!");
+            } else if (state.animationMode === "bounce") {
+                state.animationMode = "dance";
+                charSvg.className = "w-full max-w-[245px] h-[340px] drop-shadow-[5px_5px_0px_rgba(0,0,0,0.3)] z-10 dancing-character";
+                towelie.className = "absolute bottom-6 left-10 w-14 h-20 z-20 transition-all pointer-events-none towelie-animated";
+                icon.className = "fa-solid fa-arrows-spin";
+            } else {
+                state.animationMode = "none";
+                charSvg.className = "w-full max-w-[245px] h-[340px] drop-shadow-[5px_5px_0px_rgba(0,0,0,0.3)] z-10";
+                towelie.className = "absolute bottom-6 left-10 w-14 h-20 z-20 transition-all pointer-events-none";
+                icon.className = "fa-solid fa-play";
+                speakText("Stopped!");
+            }
+        }
+
+        // Síntese de voz em inglês para audição ativa
+        function speakText(text) {
+            if (!state.soundsEnabled) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.95;
+                utterance.pitch = 1.15; 
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakFullOutfit() {
+            const currentTops = state.wardrobe.tops ? `${hexToColorName(state.colors.tops)} ${clothingData.tops[state.wardrobe.tops].name_en}` : "no shirt";
+            const currentBottoms = state.wardrobe.bottoms ? `${hexToColorName(state.colors.bottoms)} ${clothingData.bottoms[state.wardrobe.bottoms].name_en}` : "no trousers";
+            const currentShoes = state.wardrobe.shoes ? `${hexToColorName(state.colors.shoes)} ${clothingData.shoes[state.wardrobe.shoes].name_en}` : "no shoes";
+            const currentAcc = state.wardrobe.accessories ? `${hexToColorName(state.colors.accessories)} ${clothingData.accessories[state.wardrobe.accessories].name_en}` : "no accessories";
+
+            const description = `Look at me! I am wearing a ${currentTops}, with ${currentBottoms}, and stylish ${currentShoes}! Respect my style!`;
+            speakText(description);
+            showSpeechBubble(description);
+        }
+
+        function hexToColorName(hex) {
+            const found = crayons.find(c => c.hex.toLowerCase() === hex.toLowerCase());
+            return found ? found.name : "Custom";
+        }
+
+        // Toca um efeito sonoro de clique retrô
+        function playBeep() {
+            if (!state.soundsEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        function showSpeechBubble(text) {
+            const bubble = document.getElementById('sp-speech');
+            const textEl = document.getElementById('sp-speech-text');
+            textEl.innerText = text;
+            bubble.classList.remove('opacity-0', 'translate-y-2');
+            bubble.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                bubble.classList.remove('opacity-100', 'translate-y-0');
+                bubble.classList.add('opacity-0', 'translate-y-2');
+            }, 4500);
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('sp-toast');
+            toast.innerText = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
